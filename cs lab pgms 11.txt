@@ -1,0 +1,434 @@
+// 1. DIGITAL SIGNATURE EXAMPLE
+
+import java.security.*;
+
+public class DigitalSignatureExample {
+    public static void main(String[] args) {
+        try {
+            KeyPairGenerator keyGen = KeyPairGenerator.getInstance("RSA");
+            keyGen.initialize(2048);
+
+            KeyPair keyPair = keyGen.generateKeyPair();
+            PrivateKey privateKey = keyPair.getPrivate();
+            PublicKey publicKey = keyPair.getPublic();
+
+            byte[] data = "Hello, this is a message to be signed.".getBytes();
+
+            Signature signer = Signature.getInstance("SHA256withRSA");
+            signer.initSign(privateKey);
+            signer.update(data);
+
+            byte[] digitalSignature = signer.sign();
+            System.out.println("Digital Signature generated.");
+
+            Signature verifier = Signature.getInstance("SHA256withRSA");
+            verifier.initVerify(publicKey);
+            verifier.update(data);
+
+            boolean verified = verifier.verify(digitalSignature);
+
+            if (verified) {
+                System.out.println("Signature verified. Message integrity and authenticity confirmed.");
+            } else {
+                System.out.println("Signature verification failed. Message may have been tampered with.");
+            }
+
+        } catch (NoSuchAlgorithmException | InvalidKeyException | SignatureException e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+// 2. WIFI NETWORK ANALYZER
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+public class WiFiNetworkAnalyzer {
+    public static void main(String[] args) {
+        List<WiFiNetwork> networks = scanWiFiNetworks();
+
+        if (networks.isEmpty()) {
+            System.out.println("No Wi-Fi networks found nearby.");
+            return;
+        }
+
+        System.out.println("Wi-Fi networks found:");
+        networks.forEach(System.out::println);
+
+        networks.sort(Comparator.comparingInt(WiFiNetwork::getSignalStrength).reversed());
+
+        System.out.println("\nWi-Fi networks sorted by signal strength:");
+        networks.forEach(System.out::println);
+    }
+
+    public static List<WiFiNetwork> scanWiFiNetworks() {
+        List<WiFiNetwork> networks = new ArrayList<>();
+
+        networks.add(new WiFiNetwork("WiFi Network 1", "00:11:22:33:44:55", -70));
+        networks.add(new WiFiNetwork("WiFi Network 2", "11:22:33:44:55:66", -60));
+        networks.add(new WiFiNetwork("WiFi Network 3", "22:33:44:55:66:77", -80));
+
+        return networks;
+    }
+
+    static class WiFiNetwork {
+        private final String ssid;
+        private final String bssid;
+        private final int signalStrength;
+
+        public WiFiNetwork(String ssid, String bssid, int signalStrength) {
+            this.ssid = ssid;
+            this.bssid = bssid;
+            this.signalStrength = signalStrength;
+        }
+
+        public String getSsid() {
+            return ssid;
+        }
+
+        public String getBssid() {
+            return bssid;
+        }
+
+        public int getSignalStrength() {
+            return signalStrength;
+        }
+
+        @Override
+        public String toString() {
+            return "SSID: " + ssid + ", BSSID: " + bssid + ", Signal Strength: " + signalStrength + " dBm";
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+// 3. SIMPLE FIREWALL
+
+import java.util.HashSet;
+import java.util.Scanner;
+import java.util.Set;
+
+public class SimpleFirewall {
+    private final Set<String> allowedIPs = new HashSet<>();
+
+    public void addAllowedIP(String ip) {
+        allowedIPs.add(ip);
+    }
+
+    public void removeAllowedIP(String ip) {
+        allowedIPs.remove(ip);
+    }
+
+    public boolean isAllowed(String ip) {
+        return allowedIPs.contains(ip);
+    }
+
+    public static void main(String[] args) {
+        SimpleFirewall firewall = new SimpleFirewall();
+
+        firewall.addAllowedIP("192.168.1.1");
+        firewall.addAllowedIP("192.168.1.2");
+        firewall.addAllowedIP("10.0.0.1");
+
+        try (Scanner scanner = new Scanner(System.in)) {
+            while (true) {
+                System.out.println("Enter an IP address to check (or type 'exit' to quit):");
+                String ip = scanner.nextLine();
+
+                if (ip.equalsIgnoreCase("exit")) {
+                    break;
+                }
+
+                if (firewall.isAllowed(ip)) {
+                    System.out.println("IP address " + ip + " is allowed.");
+                } else {
+                    System.out.println("IP address " + ip + " is blocked.");
+                }
+            }
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// 4. PASSWORD GENERATOR
+
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class PasswordGenerator {
+    private static final String UPPERCASE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    private static final String LOWERCASE = "abcdefghijklmnopqrstuvwxyz";
+    private static final String DIGITS = "0123456789";
+    private static final String SPECIAL_CHARACTERS = "!@#$%^&*()-_=+<>?";
+    private static final String ALL_CHARACTERS = UPPERCASE + LOWERCASE + DIGITS + SPECIAL_CHARACTERS;
+
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    public static void main(String[] args) {
+        int length = 12;
+
+        String password = generatePassword(length);
+        System.out.println("Generated Password: " + password);
+    }
+
+    public static String generatePassword(int length) {
+        if (length < 4) {
+            throw new IllegalArgumentException("Password length should be at least 4");
+        }
+
+        List<Character> password = new ArrayList<>(length);
+
+        password.add(randomChar(UPPERCASE));
+        password.add(randomChar(LOWERCASE));
+        password.add(randomChar(DIGITS));
+        password.add(randomChar(SPECIAL_CHARACTERS));
+
+        for (int i = 4; i < length; i++) {
+            password.add(randomChar(ALL_CHARACTERS));
+        }
+
+        Collections.shuffle(password, RANDOM);
+
+        StringBuilder passwordBuilder = new StringBuilder(password.size());
+        password.forEach(passwordBuilder::append);
+
+        return passwordBuilder.toString();
+    }
+
+    private static char randomChar(String source) {
+        return source.charAt(RANDOM.nextInt(source.length()));
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// 5. SIMPLE PORT SCANNER
+
+import java.io.IOException;
+import java.net.Socket;
+import java.net.UnknownHostException;
+
+public class SimplePortScanner {
+    public static void main(String[] args) {
+        String targetIP = "127.0.0.1";
+        int startPort = 1;
+        int endPort = 1024;
+
+        System.out.println("Scanning ports on " + targetIP + " from " + startPort + " to " + endPort);
+
+        for (int port = startPort; port <= endPort; port++) {
+            try (Socket socket = new Socket(targetIP, port)) {
+                System.out.println("Port " + port + " is open.");
+
+            } catch (UnknownHostException e) {
+                System.err.println("Unknown host: " + targetIP);
+                break;
+
+            } catch (IOException e) {
+                // Port is closed or unreachable; ignore and continue scanning.
+            }
+        }
+
+        System.out.println("Port scanning completed.");
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// 6. CAESAR CIPHER
+
+import java.util.Scanner;
+
+public class CaesarCipher {
+    public static void main(String[] args) {
+        try (Scanner scanner = new Scanner(System.in)) {
+            System.out.println("Enter the text to be encrypted: ");
+            String plaintext = scanner.nextLine();
+
+            System.out.println("Enter the shift value: ");
+            int shift = scanner.nextInt();
+
+            String encryptedText = encrypt(plaintext, shift);
+            System.out.println("Encrypted Text: " + encryptedText);
+
+            String decryptedText = decrypt(encryptedText, shift);
+            System.out.println("Decrypted Text: " + decryptedText);
+        }
+    }
+
+    public static String encrypt(String plaintext, int shift) {
+        StringBuilder encryptedText = new StringBuilder();
+
+        for (char character : plaintext.toCharArray()) {
+            if (Character.isLetter(character)) {
+                char base = Character.isUpperCase(character) ? 'A' : 'a';
+
+                char shifted = (char) ((character - base + shift) % 26 + base);
+                encryptedText.append(shifted);
+
+            } else {
+                encryptedText.append(character);
+            }
+        }
+
+        return encryptedText.toString();
+    }
+
+    public static String decrypt(String ciphertext, int shift) {
+        return encrypt(ciphertext, 26 - shift);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// 7. XSS ATTACK SIMULATION
+
+public class XSSAttackSimulation {
+    public static void main(String[] args) {
+        String vulnerablePage = "<html>\n"
+                + "<head><title>Example Vulnerable Page</title></head>\n"
+                + "<body>\n"
+                + "<h1>Welcome to our website!</h1>\n"
+                + "<p>Hello, <span id='username'></span>!</p>\n"
+                + "<script>\n"
+                + "var username = '" + getMaliciousScript() + "';\n"
+                + "document.getElementById('username').textContent = username;\n"
+                + "</script>\n"
+                + "</body>\n"
+                + "</html>";
+
+        System.out.println("Rendering vulnerable page:\n" + vulnerablePage);
+    }
+
+    public static String getMaliciousScript() {
+        return "<script>alert('XSS attack!');</script>";
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// 8. PHISHING WEBSITE DETECTOR
+
+import java.util.HashSet;
+import java.util.Scanner;
+import java.util.Set;
+
+public class PhishingWebsiteDetector {
+    private static final Set<String> KNOWN_PHISHING_URLS = new HashSet<>(Set.of(
+            "http://example-phishing1.com",
+            "http://example-phishing2.com",
+            "http://example-phishing3.com"
+    ));
+
+    public static void main(String[] args) {
+        try (Scanner scanner = new Scanner(System.in)) {
+            System.out.println("Enter the URL to check: ");
+            String url = scanner.nextLine();
+
+            if (isPhishingURL(url)) {
+                System.out.println("Alert: The site is malicious (phishing)!");
+            } else {
+                System.out.println("The site is safe.");
+            }
+        }
+    }
+
+    public static boolean isPhishingURL(String url) {
+        return KNOWN_PHISHING_URLS.contains(url);
+    }
+}
